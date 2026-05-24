@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0F1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>eBay Senior iOS — On-Site Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg: #FAF6F0;
+  --bg-elev: #F2EDE5;
+  --bg-code: #F2EDE5;
+  --ink: #1A1F2E;
+  --ink-soft: #4A5468;
+  --ink-faint: #8B8579;
+  --rule: #E2D8C8;
+  --rule-soft: #ECE3D2;
+  --accent: #C7522B;
+  --accent-soft: #E8DDD0;
+  --accent-tint: rgba(199, 82, 43, 0.08);
+  --success: #5A7A4E;
+  --warn: #B8893E;
+  --shadow-sm: 0 1px 2px rgba(26, 31, 46, 0.04);
+  --shadow-md: 0 4px 16px rgba(26, 31, 46, 0.06);
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --sidebar-w: 280px;
+  --content-max: 720px;
+  --gutter: 28px;
+}
+
+[data-theme="dark"] {
+  --bg: #0F1419;
+  --bg-elev: #161C24;
+  --bg-code: #1A2029;
+  --ink: #E8DDD0;
+  --ink-soft: #A8AEBA;
+  --ink-faint: #6B7280;
+  --rule: #242C38;
+  --rule-soft: #1C232D;
+  --accent: #E89B7B;
+  --accent-soft: #3A2820;
+  --accent-tint: rgba(232, 155, 123, 0.10);
+  --success: #8FB081;
+  --warn: #D4A55E;
+}
+
+/* ============================================================
+   RESET + BASE
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background 0.3s ease, color 0.3s ease;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+::selection { background: var(--accent); color: var(--bg); }
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(250, 246, 240, 0.85);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--rule-soft);
+  padding: 12px var(--gutter);
+  padding-top: calc(12px + env(safe-area-inset-top));
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(15, 20, 25, 0.85);
+}
+
+.topbar-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  font-variation-settings: "opsz" 14;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.topbar-title-mark {
+  display: inline-block;
+  width: 9px; height: 9px;
+  background: var(--accent);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
+.topbar-actions { display: flex; gap: 4px; align-items: center; }
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  font-family: var(--font-body);
+}
+
+.icon-btn:hover {
+  background: var(--bg-elev);
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.icon-btn svg { width: 18px; height: 18px; }
+
+.menu-btn { display: none; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* SIDEBAR (TOC) */
+.sidebar {
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  padding: 32px 20px 60px 24px;
+  border-right: 1px solid var(--rule-soft);
+  font-size: 13.5px;
+  scrollbar-width: thin;
+}
+
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+
+.sidebar-label {
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin: 24px 0 10px;
+  padding-left: 4px;
+}
+.sidebar-label:first-child { margin-top: 0; }
+
+.toc-list { list-style: none; }
+
+.toc-list a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 400;
+  line-height: 1.4;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+}
+
+.toc-list a:hover {
+  background: var(--bg-elev);
+  color: var(--ink);
+}
+
+.toc-list a.active {
+  color: var(--accent);
+  background: var(--accent-tint);
+  border-left-color: var(--accent);
+  font-weight: 500;
+}
+
+.toc-list .toc-section { font-weight: 500; color: var(--ink); }
+
+.toc-progress {
+  margin-top: 28px;
+  padding: 16px;
+  background: var(--bg-elev);
+  border-radius: 10px;
+  border: 1px solid var(--rule-soft);
+}
+
+.toc-progress-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.toc-progress-text {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variation-settings: "opsz" 24;
+  line-height: 1.1;
+}
+
+.toc-progress-text small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.toc-progress-bar {
+  margin-top: 10px;
+  height: 4px;
+  background: var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.toc-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.4s ease;
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main {
+  padding: 56px var(--gutter) 120px;
+  max-width: calc(var(--content-max) + var(--gutter) * 2);
+}
+
+.hero {
+  margin-bottom: 64px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px; height: 1px;
+  background: var(--accent);
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 500;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.hero-sub {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 600px;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 28px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hero-meta div span {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 2px;
+}
+
+/* TLDR CALLOUT */
+.tldr {
+  background: var(--bg-elev);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  padding: 24px 28px;
+  border-radius: 4px;
+  margin: 40px 0;
+}
+
+.tldr-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.tldr p, .tldr ul { color: var(--ink); }
+.tldr ul { margin-left: 18px; margin-top: 8px; }
+.tldr li { margin-bottom: 8px; line-height: 1.6; }
+.tldr li:last-child { margin-bottom: 0; }
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.main h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 500;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 80px 0 24px;
+  padding-top: 20px;
+  position: relative;
+}
+
+.main h2::before {
+  content: attr(data-num);
+  position: absolute;
+  top: -2px; left: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.main h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  font-variation-settings: "opsz" 24;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 44px 0 14px;
+  line-height: 1.3;
+}
+
+.main h4 {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 28px 0 10px;
+  letter-spacing: -0.005em;
+}
+
+.main h5 {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  margin: 20px 0 8px;
+}
+
+.main p {
+  margin-bottom: 16px;
+  color: var(--ink);
+  line-height: 1.65;
+}
+
+.main ul, .main ol {
+  margin: 8px 0 18px 22px;
+  color: var(--ink);
+}
+
+.main li {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.main strong { color: var(--ink); font-weight: 600; }
+.main em { font-style: italic; color: var(--ink-soft); }
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-soft);
+  transition: all 0.15s;
+}
+a:hover { border-bottom-color: var(--accent); }
+
+/* ============================================================
+   INLINE CODE + CODE BLOCKS
+   ============================================================ */
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-code);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--ink);
+  border: 1px solid var(--rule-soft);
+  white-space: nowrap;
+}
+
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--rule-soft);
+  border-radius: 8px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 18px 0 24px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  scrollbar-width: thin;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  white-space: pre;
+  font-size: inherit;
+  color: var(--ink);
+}
+
+pre::-webkit-scrollbar { height: 6px; }
+pre::-webkit-scrollbar-track { background: transparent; }
+pre::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+
+/* Syntax-ish highlight via spans */
+.kw  { color: var(--accent); font-weight: 500; }
+.str { color: var(--success); }
+.cmt { color: var(--ink-faint); font-style: italic; }
+.typ { color: var(--warn); }
+.fn  { color: var(--ink); font-weight: 500; }
+
+/* ============================================================
+   BLOCKQUOTE
+   ============================================================ */
+blockquote {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-tint);
+  padding: 14px 20px;
+  margin: 20px 0;
+  border-radius: 0 6px 6px 0;
+  color: var(--ink);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+blockquote p { margin-bottom: 8px; }
+blockquote p:last-child { margin-bottom: 0; }
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0 28px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  scrollbar-width: thin;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  min-width: 480px;
+}
+
+th {
+  text-align: left;
+  padding: 12px 16px;
+  background: var(--bg-elev);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg-elev); }
+
+/* ============================================================
+   CALLOUTS
+   ============================================================ */
+.callout {
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin: 20px 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  display: flex;
+  gap: 12px;
+}
+
+.callout-icon {
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  margin-top: 1px;
+}
+
+.callout-warn {
+  background: rgba(184, 137, 62, 0.08);
+  border: 1px solid rgba(184, 137, 62, 0.25);
+  color: var(--ink);
+}
+.callout-warn .callout-icon { color: var(--warn); }
+
+.callout-info {
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-soft);
+  color: var(--ink);
+}
+.callout-info .callout-icon { color: var(--accent); }
+
+.callout strong { color: var(--ink); }
+
+/* ============================================================
+   STUDY PLAN CHECKBOXES
+   ============================================================ */
+.study-block {
+  background: var(--bg-elev);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 24px;
+  margin: 20px 0;
+}
+
+.study-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.study-day-head h4 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  font-variation-settings: "opsz" 24;
+}
+
+.study-day-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.study-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  cursor: pointer;
+}
+
+.study-task:last-of-type { border-bottom: none; }
+
+.study-task input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border: 1.5px solid var(--ink-faint);
+  border-radius: 4px;
+  margin-top: 4px;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  background: var(--bg);
+}
+
+.study-task input[type="checkbox"]:hover {
+  border-color: var(--accent);
+}
+
+.study-task input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.study-task input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px; top: 1px;
+  width: 4px; height: 9px;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.study-task-content {
+  flex: 1;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.study-task-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.study-task input[type="checkbox"]:checked ~ .study-task-content {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-faint);
+}
+
+.study-test {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--rule);
+  border-radius: 6px;
+  font-size: 13.5px;
+}
+
+.study-test-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.study-test ul { margin-left: 18px; margin-bottom: 0; }
+.study-test li { margin-bottom: 4px; }
+
+/* ============================================================
+   COLLAPSIBLE STAR FOLLOW-UPS
+   ============================================================ */
+.followup {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  margin: 10px 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.followup summary {
+  padding: 14px 18px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  transition: background 0.15s;
+}
+
+.followup summary::-webkit-details-marker { display: none; }
+
+.followup summary::before {
+  content: '+';
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--accent);
+  flex-shrink: 0;
+  line-height: 1.3;
+  transition: transform 0.2s;
+}
+
+.followup[open] summary { background: var(--accent-tint); }
+.followup[open] summary::before { content: '–'; }
+
+.followup-body {
+  padding: 4px 18px 18px 36px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.followup-body p { margin-bottom: 0; }
+
+/* Story block container */
+.story {
+  margin: 24px 0;
+  padding: 22px 24px;
+  background: var(--bg-elev);
+  border-radius: 10px;
+  border: 1px solid var(--rule-soft);
+}
+
+.story-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  font-variation-settings: "opsz" 24;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.story-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  padding: 3px 8px;
+  background: var(--accent-tint);
+  border-radius: 3px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.story h5 {
+  margin-top: 14px;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+
+.lesson {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--accent-tint);
+  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.lesson strong { color: var(--accent); }
+
+/* ============================================================
+   CHECKLIST
+   ============================================================ */
+.checklist {
+  list-style: none;
+  margin: 16px 0 24px;
+  padding: 0;
+}
+
+.checklist li {
+  padding: 8px 0 8px 32px;
+  position: relative;
+  font-size: 15px;
+  line-height: 1.55;
+  border-bottom: 1px dashed var(--rule-soft);
+}
+
+.checklist li::before {
+  content: '';
+  position: absolute;
+  left: 4px; top: 13px;
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--ink-faint);
+  border-radius: 3px;
+}
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 88vw;
+    max-width: 340px;
+    height: 100vh;
+    background: var(--bg);
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding-top: calc(20px + env(safe-area-inset-top));
+    box-shadow: 4px 0 24px rgba(0,0,0,0.2);
+  }
+
+  .sidebar.open { transform: translateX(0); }
+
+  .menu-btn { display: inline-flex; }
+
+  .backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 150;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .backdrop.show { opacity: 1; pointer-events: auto; }
+
+  .main { padding: 32px 20px 80px; }
+
+  .hero { margin-bottom: 40px; padding-bottom: 28px; }
+  .hero-meta { gap: 18px; }
+
+  .main h2 { margin-top: 56px; }
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print {
+  .topbar, .sidebar, .backdrop, .study-task input { display: none !important; }
+  .main { padding: 0; max-width: 100%; }
+  .layout { display: block; }
+  body { background: white; color: black; }
+  .followup[open] { page-break-inside: avoid; }
+  .followup summary::before { display: none; }
+  .followup { border: none; }
+  .followup-body { padding-left: 0; }
+}
+
+/* Small details */
+.divider {
+  height: 1px;
+  background: var(--rule);
+  margin: 48px 0;
+  border: none;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+/* Anchor offset visual */
+section[id] { scroll-margin-top: 80px; }
+
+/* Hover reveal section number */
+.section-anchor {
+  text-decoration: none;
+  border: none;
+  color: var(--ink-faint);
+  opacity: 0;
+  margin-left: 8px;
+  font-size: 0.6em;
+  transition: opacity 0.2s;
+}
+
+h2:hover .section-anchor, h3:hover .section-anchor { opacity: 1; }
+</style>
+</head>
+<body data-theme="light">
+
+<!-- ============================================================
+     TOP BAR
+     ============================================================ -->
+<header class="topbar">
+  <div style="display:flex; align-items:center; gap: 12px;">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-title">
+      <span class="topbar-title-mark"></span>
+      <span>eBay&nbsp;&middot;&nbsp;Senior&nbsp;iOS&nbsp;Prep</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="resetBtn" aria-label="Reset progress" title="Reset progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="layout">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-label">Prep Sections</div>
+    <ul class="toc-list">
+      <li><a href="#tldr" class="toc-section">TL;DR</a></li>
+      <li><a href="#sec-1">1 — System Design</a></li>
+      <li><a href="#sec-2">2 — WebRTC</a></li>
+      <li><a href="#sec-3">3 — Combine</a></li>
+      <li><a href="#sec-4">4 — Architecture (R1)</a></li>
+      <li><a href="#sec-5">5 — STAR (R4)</a></li>
+      <li><a href="#sec-6">6 — Study Plan</a></li>
+      <li><a href="#sec-7">7 — eBay Intel</a></li>
+      <li><a href="#caveats">Caveats</a></li>
+    </ul>
+
+    <div class="sidebar-label">Round Map</div>
+    <ul class="toc-list">
+      <li><a href="#sec-4">R1 · Architecture</a></li>
+      <li><a href="#sec-3">R2 · SwiftUI + Combine</a></li>
+      <li><a href="#sec-1">R3 · System Design</a></li>
+      <li><a href="#sec-5">R4 · Hiring Manager</a></li>
+    </ul>
+
+    <div class="toc-progress">
+      <div class="toc-progress-label">Study Plan</div>
+      <div class="toc-progress-text"><span id="progPct">0%</span> <small id="progFrac">0 of 0</small></div>
+      <div class="toc-progress-bar"><div class="toc-progress-fill" id="progFill"></div></div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN
+       ============================================================ -->
+  <main class="main">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-eyebrow">Confidential prep · V. Ilkiv</div>
+      <h1>Four rounds.<br>One <em>shot.</em></h1>
+      <p class="hero-sub">eBay Senior iOS on-site playbook — architecture, SwiftUI&nbsp;+&nbsp;Combine, mobile system design, and the hiring manager deep dive. Stress-tested, dense, no glazing.</p>
+      <div class="hero-meta">
+        <div>Format<span>4 × 1hr virtual</span></div>
+        <div>Stage<span>Team interviews</span></div>
+        <div>Prep window<span>3–4 days</span></div>
+        <div>Tools<span>Xcode · CodeSignal</span></div>
+      </div>
+    </section>
+
+    <!-- TLDR -->
+    <section id="tldr">
+      <div class="tldr">
+        <div class="tldr-title">Bottom line</div>
+        <p>The four 1-hour rounds map almost exactly onto what eBay senior iOS candidates publicly report — architecture-flavored bug-fix coding, a SwiftUI/Combine playground build, a mobile-leaning system design with a CodeSignal coding tail, and an STAR-heavy hiring manager round.</p>
+        <p style="margin-top:14px"><strong>Two highest-leverage moves in 3–4 days:</strong></p>
+        <ul>
+          <li>Drill <strong>three full mobile system design mocks</strong> until the 60-minute framework is muscle memory.</li>
+          <li>Pressure-test each STAR story <strong>four follow-up layers deep</strong> — including two new stories you don't yet have.</li>
+        </ul>
+        <p style="margin-top:14px">Combine, WebRTC, and architecture review are knowledge-limited and saturate fast. System design and STAR are where extra hours compound.</p>
+      </div>
+
+      <div class="callout callout-warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong>Don't claim WebRTC experience you don't have.</strong> Anchor to your real Sparrow SSE + AVFoundation + 50ms sync work as the closest analog, and reason about WebRTC from first principles. The honest framing is in <a href="#webrtc-honest">Section 2e</a>.</div>
+      </div>
+
+      <div class="callout callout-info">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div><strong>Round 1 is bug-fixing, not LeetCode.</strong> Verified by the Taro report from a candidate who interviewed Oct 2025: "Architecture (no LeetCode was given; sample code was provided, and I was asked to fix errors)." Concurrency and retain cycles are the most common probe.</div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 1 — SYSTEM DESIGN
+         ============================================================ -->
+    <section id="sec-1">
+      <h2 data-num="01">Mobile-Centric System Design Playbook</h2>
+      <p>This is your single biggest gap. Treat it as the most important section.</p>
+
+      <h3 id="sec-1a">1a · The 60-Minute Framework</h3>
+      <p>Write this skeleton on the board in the first 60 seconds, then fill in:</p>
+
+<pre><code><span class="cmt">[REQUIREMENTS]   [SCALE]   [DATA MODEL]   [TRANSPORT]
+[CLIENT ARCH]    [STORAGE/CACHE]   [OFFLINE]
+[CONCURRENCY]    [FAILURE MODES]   [OBSERVABILITY]</span></code></pre>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Phase</th><th>Time</th><th>What you do</th></tr></thead>
+        <tbody>
+          <tr><td>1. Requirements</td><td>0–5m</td><td>4–6 questions: functional, then NFRs. Platform: iOS only or parity?</td></tr>
+          <tr><td>2. Scale / constraints</td><td>5–8m</td><td>DAU, peak QPS, payload size, p50/p99 latency target, OS floor, network mix</td></tr>
+          <tr><td>3. Client architecture</td><td>8–15m</td><td>View → ViewModel → Use Case → Repository → (Remote, Local). Name layers + module split.</td></tr>
+          <tr><td>4. Data model</td><td>15–22m</td><td>Entities, IDs (client UUIDs for idempotency), timestamps, versioning, normalization</td></tr>
+          <tr><td>5. API / transport</td><td>22–30m</td><td>REST vs GraphQL vs WebSocket vs SSE vs WebRTC. <strong>Justify with one specific NFR.</strong></td></tr>
+          <tr><td>6. Storage &amp; caching</td><td>30–37m</td><td>SQLite / Core Data / SwiftData? LRU? Image cache? Eviction policy. Cold-start (snapshot + delta).</td></tr>
+          <tr><td>7. Offline strategy</td><td>37–43m</td><td>Local queue, optimistic UI w/ client UUIDs, conflict resolution (LWW or merge), background sync triggers</td></tr>
+          <tr><td>8. Concurrency</td><td>43–48m</td><td>Actors for shared state, MainActor for UI, structured concurrency at boundaries, Sendable</td></tr>
+          <tr><td>9. Failure modes</td><td>48–54m</td><td>Retry with exp backoff + jitter, circuit breakers, idempotency keys, partial-response handling, token refresh, cert pinning</td></tr>
+          <tr><td>10. Observability</td><td>54–58m</td><td>Structured logs, OSLog signposts, crash reporting, key metrics with targets, A/B / feature flags</td></tr>
+          <tr><td>11. Closeout</td><td>58–60m</td><td>Trade-offs you'd revisit, what you'd cut for v1, what you'd measure post-launch</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout callout-info">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div><strong>Single highest-leverage habit:</strong> before drawing anything, say out loud "before I design, I want to confirm requirements" and ask four questions. Many candidates skip this and lose senior signal in the first three minutes.</div>
+      </div>
+
+      <h3 id="sec-1b">1b · Worked Example — eBay Live</h3>
+      <p><strong>Prompt:</strong> live video feed + product cards overlaid + chat + real-time bidding + soft-close auction, iOS app.</p>
+
+      <h4>Clarifying questions</h4>
+      <ol>
+        <li>Designing the <strong>viewer</strong> side, <strong>host/seller</strong> side, or both? (Usually viewer first.)</li>
+        <li>Concurrent viewers per stream — 100? 10K? 100K? Drives whether we need an SFU, CDN fanout, or pure HLS.</li>
+        <li>Latency budget glass-to-glass — sub-second for bidding fairness, or 3–6s HLS acceptable with server-authoritative bid timing?</li>
+        <li>Do we own the bidding system or call into an existing eBay service? (Almost certainly call into it.)</li>
+        <li>Offline behavior — replay after stream? eBay's help page states Video Receipts are available for up to 180 days.</li>
+        <li>Geographic scope — global with regional CDNs?</li>
+      </ol>
+
+      <h4>High-level client architecture</h4>
+<pre><code><span class="kw">[LiveStreamView (SwiftUI)]</span>
+   ├── VideoPlayerView (AVPlayer + HLS)
+   ├── ProductOverlayView (current/featured item)
+   ├── ChatStreamView (WebSocket/SSE)
+   └── BidPanelView (REST POST + push state via WS)
+        │
+<span class="kw">[LiveStreamViewModel @MainActor]</span>
+        │
+<span class="kw">[Repositories]</span>
+   ├── StreamRepository  → HLS manifest URL, metadata REST
+   ├── BiddingRepository → WebSocket (state) + REST (place bid)
+   ├── ChatRepository    → WebSocket
+   └── CatalogRepository → GraphQL/REST for product cards
+        │
+<span class="kw">[Transport Layer]</span>
+   - URLSession w/ async/await
+   - WebSocket via URLSessionWebSocketTask
+   - AVPlayer with HLS / LL-HLS</code></pre>
+
+      <h4>Transport choice &amp; justification</h4>
+      <ul>
+        <li><strong>Video: HLS (or LL-HLS) over CDN.</strong> Scales to 100K+ viewers cheaply via CDN edge caching, AVPlayer first-class support, works on cellular with ABR. WebRTC gives sub-second but doesn't scale past ~1K viewers per SFU without cascading — overkill when bid timing is server-authoritative.</li>
+        <li><strong>Bidding state: WebSocket</strong> (or SSE if strictly server→client). Sub-second updates, soft-close needs server-pushed timer extensions.</li>
+        <li><strong>Place bid: REST POST</strong> with idempotency key (client UUID). Synchronous response, server is source of truth.</li>
+        <li><strong>Chat: WebSocket</strong>, shared connection with bidding if message rate is moderate.</li>
+      </ul>
+
+      <div class="callout callout-warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong>Honesty caveat:</strong> eBay has not publicly documented eBay Live's streaming protocol. State this as inference based on (a) Video Receipts ≤180 days implying recorded HLS/DASH, and (b) soft-close mechanism implying server-authoritative timing tolerant of seconds of video latency. <strong>Don't claim WebRTC.</strong></div>
+      </div>
+
+      <h4>Senior vs mid signal on this prompt</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Senior signal</th><th>Mid signal</th></tr></thead>
+        <tbody>
+          <tr><td>Separates video transport from state transport with justification</td><td>"Use WebRTC for everything"</td></tr>
+          <tr><td>Names server-authoritative bidding + idempotency keys unprompted</td><td>Treats client as source of truth</td></tr>
+          <tr><td>Discusses CDN economics + LL-HLS vs WebRTC scale trade-off</td><td>Hand-waves "real-time"</td></tr>
+          <tr><td>Calls out bid POST is not safely retryable without server confirmation</td><td>Auto-retries bids on failure</td></tr>
+          <tr><td>Anticipates AVFoundation memory pressure on sustained sessions</td><td>Doesn't mention lifecycle</td></tr>
+          <tr><td>Names specific metrics: time-to-first-frame, rebuffer ratio</td><td>"We'd add some monitoring"</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>1b · Worked Example — Real-Time Bidding (no video)</h3>
+      <p>Classic eBay auction.</p>
+      <h4>Clarifying questions</h4>
+      <ol>
+        <li>Auction count concurrent: 1K hot or 1M total with maybe 100 hot? Drives fan-out.</li>
+        <li>End-of-auction "sniping" window — does the server have soft-close extension?</li>
+        <li>Proxy/max-bids handled server-side? (Yes for eBay.)</li>
+        <li>Watchlist semantics — push on outbid? On final 60s?</li>
+        <li>Multi-device — must same user see bid updates on phone + iPad simultaneously?</li>
+      </ol>
+
+      <h4>Transport</h4>
+      <ul>
+        <li><strong>Bid stream updates:</strong> SSE if strictly server→client (simpler, you've shipped this), WebSocket if you want bid placement on same connection. <strong>Lean SSE for read path</strong> and <strong>REST for write path</strong> — identical to your Sparrow architecture.</li>
+        <li><strong>Optimistic UI:</strong> show "Your bid: $X (sending…)" immediately; reconcile on server response.</li>
+      </ul>
+
+      <h4>Data model</h4>
+<pre><code><span class="kw">Auction</span> { id, currentBid, currentBidderHash, version, endsAt, softCloseExtensionSec }
+<span class="kw">BidIntent</span> { clientUUID, auctionId, amount, maxAmount?, createdAt }
+<span class="kw">BidResult</span> { intentUUID, status: accepted | outbid | invalid | tooLate, serverBid }</code></pre>
+
+      <h4>Failure modes to discuss</h4>
+      <ul>
+        <li>Server clock drift → use server-pushed <code>remainingMs</code>, not local wall clock.</li>
+        <li>Network partition near close → on reconnect show "auction may have ended, refreshing"; final state from server, no client guesses.</li>
+        <li>Push arrives but app killed → background fetch on launch for any watched auction within 60s of close.</li>
+      </ul>
+
+      <p><em><strong>Senior signal:</strong> raises clock drift, idempotency, optimistic-UI rollback, soft-close server authority, the bid-write retry-safety problem. Mid signal designs it like a chat app.</em></p>
+
+      <h3>1b · Worked Example — Buyer↔Seller Messaging</h3>
+      <h4>Clarifying questions</h4>
+      <ol>
+        <li>1:1 only or group? (eBay is 1:1 buyer↔seller.)</li>
+        <li>Attachments — images? Size cap? Video?</li>
+        <li>Read receipts + typing indicators required?</li>
+        <li>History retention — forever or windowed?</li>
+        <li>Translation / moderation in scope?</li>
+        <li>Must work fully offline (compose, queue, send on reconnect)?</li>
+      </ol>
+
+      <h4>Architecture</h4>
+<pre><code><span class="kw">[ConversationListView]   [ChatView]</span>
+        │                    │
+<span class="kw">[ChatViewModel @MainActor]</span>
+        │
+<span class="kw">[MessageRepository]</span> ──┬── <span class="kw">[LocalStore: SQLite/SwiftData]</span>   ← <span class="cmt">source of truth for UI</span>
+                      └── <span class="kw">[RemoteSync]</span>
+                              ├── WebSocket (live delivery)
+                              ├── REST sync API (snapshot + delta by cursor)
+                              └── Upload service (multipart, presigned URLs)</code></pre>
+
+      <h4>Senior signal</h4>
+      <p>Local-DB-as-source-of-truth, client UUIDs for idempotency, presigned-URL uploads, <code>serverSeq</code> ordering, snapshot+delta sync. Mid signal: "use WebSocket and POST messages."</p>
+
+      <h3 id="sec-1c">1c · Common Traps</h3>
+      <ol>
+        <li><strong>Jumping to architecture before requirements.</strong> Force yourself: 4 questions, write them down, <em>then</em> draw a box.</li>
+        <li><strong>Backend-first thinking.</strong> This is a <em>mobile</em> system design. Spend ≥60% of board real estate on client layers.</li>
+        <li><strong>No offline-first thinking.</strong> Even online-only features have offline considerations.</li>
+        <li><strong>Ignoring battery/network.</strong> Mention coalescing requests, BGTaskScheduler vs URLSession background, cellular vs WiFi behavior, image format (HEIC/WebP), payload size budgets.</li>
+        <li><strong>Hand-waving consistency.</strong> Pick a model and name it: LWW, server-authoritative w/ optimistic rollback, monotonic sequence numbers.</li>
+        <li><strong>No observability.</strong> End by naming 3–5 specific metrics with targets.</li>
+        <li><strong>Treating Combine and async/await as interchangeable.</strong> Pick one as primary, justify, mention bridge.</li>
+        <li><strong>Skipping security on a marketplace prompt.</strong> Auth token rotation, cert pinning, biometrics for high-value actions.</li>
+      </ol>
+
+      <h3 id="sec-1d">1d · Senior Signal Checklist</h3>
+      <p>Hit at least 8 of these 10 in any system design answer:</p>
+      <ul class="checklist">
+        <li>Asked ≥4 clarifying questions before drawing</li>
+        <li>Stated explicit NFRs with numbers (latency, scale, payload size)</li>
+        <li>Named the client architecture layers (View → ViewModel → Use Case/Repository → Local + Remote)</li>
+        <li>Justified transport choice with a specific NFR (not vibes)</li>
+        <li>Designed offline behavior, even briefly</li>
+        <li>Named a concurrency primitive explicitly (actor, MainActor, AsyncStream, Sendable)</li>
+        <li>Used client-generated UUIDs or sequence numbers for idempotency where writes exist</li>
+        <li>Discussed at least 3 failure modes with specific mitigations</li>
+        <li>Named ≥3 metrics with rough p95/p99 targets</li>
+        <li>Closed with trade-offs you'd revisit at scale or what you'd cut for v1</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2 — WEBRTC
+         ============================================================ -->
+    <section id="sec-2">
+      <h2 data-num="02">WebRTC Primer — Senior iOS Depth</h2>
+      <p>Goal: enough fluency to discuss intelligently, with an honest "I haven't shipped WebRTC, here's how I reason about it" framing.</p>
+
+      <h3 id="sec-2a">2a · Conceptual Model</h3>
+      <p>The seven core concepts, in order of when they happen in a call:</p>
+      <ol>
+        <li><strong>Signaling</strong> — out-of-band channel (WebSocket, HTTPS, Firebase) used to exchange connection metadata between peers. WebRTC does <em>not</em> specify this; you build it.</li>
+        <li><strong>SDP offer/answer</strong> — text blobs describing each peer's media capabilities. Caller <code>createOffer()</code> → <code>setLocalDescription</code> → sends via signaling → callee <code>setRemoteDescription</code> → <code>createAnswer</code> → sends back.</li>
+        <li><strong>ICE (Interactive Connectivity Establishment)</strong> — framework that finds the best network path between peers.</li>
+        <li><strong>ICE candidates</strong> — possible paths: host (LAN IP), srflx (STUN-discovered public IP), relay (TURN-relayed). Gathered async, exchanged via signaling.</li>
+        <li><strong>STUN server</strong> — tells a peer its public IP/port. Lightweight, stateless. <code>stun:stun.l.google.com:19302</code> works for prototypes.</li>
+        <li><strong>TURN server</strong> — relay of last resort when direct P2P fails (symmetric NAT, strict firewall). All media flows through it. <strong>~15–20% of calls require it</strong> per Fora Soft production telemetry.</li>
+        <li><strong>RTCPeerConnection</strong> — the main object. Holds media tracks + data channels.</li>
+      </ol>
+
+      <h4>Numbered flow</h4>
+<pre><code><span class="cmt">1.</span> Caller getUserMedia → local audio/video tracks
+<span class="cmt">2.</span> Caller new RTCPeerConnection(iceServers: [stun, turn])
+<span class="cmt">3.</span> Caller peerConnection.addTrack(localTracks)
+<span class="cmt">4.</span> Caller createOffer() → setLocalDescription(offer)
+<span class="cmt">5.</span> Caller sends offer via signaling
+<span class="cmt">6.</span> Callee setRemoteDescription(offer) → createAnswer() → setLocalDescription(answer)
+<span class="cmt">7.</span> Callee sends answer via signaling
+<span class="cmt">8.</span> Both: ICE candidates gathered, exchanged via signaling, addIceCandidate()
+<span class="cmt">9.</span> ICE picks best candidate pair → connection established
+<span class="cmt">10.</span> Media flows over SRTP; data channels available</code></pre>
+
+      <h3 id="sec-2b">2b · iOS-Specific WebRTC</h3>
+      <div class="table-wrap"><table>
+        <tbody>
+          <tr><td><strong>Framework</strong></td><td>Google's open-source <code>WebRTC.framework</code> (Chromium tree), shipped as SPM (e.g. <code>stasel/WebRTC</code>) or CocoaPods. No first-party Apple framework.</td></tr>
+          <tr><td><strong>AVAudioSession</strong></td><td>Category <code>.playAndRecord</code>, mode <code>.voiceChat</code>, options <code>.allowBluetooth</code>. Conflicts with <code>.playback</code> if mismanaged → audio routing bugs.</td></tr>
+          <tr><td><strong>CallKit</strong></td><td>For VoIP, integrate so OS shows native call UI, handles backgrounding, gives audio priority. Without it audio is unreliable on background/lock.</td></tr>
+          <tr><td><strong>PushKit (VoIP push)</strong></td><td>APNs VoIP pushes wake app to report a call to CallKit before showing UI. Required for incoming calls when app is killed. Apple mandates reporting every VoIP push to CallKit.</td></tr>
+          <tr><td><strong>Background modes</strong></td><td>Enable <code>voip</code> and <code>audio</code>. Audio-only survives background; video typically pauses.</td></tr>
+          <tr><td><strong>Codecs</strong></td><td>H.264 (HW-encoded on iOS, lowest battery), VP8 (SW, more CPU), VP9 (newer SW), AV1 (very new). Default to H.264 unless interop requires otherwise.</td></tr>
+          <tr><td><strong>Simulcast</strong></td><td>Sender encodes multiple resolutions; SFU picks one per subscriber.</td></tr>
+          <tr><td><strong>Jitter buffer</strong></td><td>Built-in receive-side buffer; smooths network jitter trading latency for smoothness.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="sec-2c">2c · WebRTC vs Alternatives — Decision Tree</h3>
+<pre><code>Need real-time bi-directional media (audio/video)?
+  ├── Yes, sub-second, &lt;50 participants → <span class="kw">WebRTC</span> (P2P or SFU)
+  └── No  →
+       Need server→client real-time events only?
+         ├── Yes, one-way → <span class="kw">SSE</span> (simpler, HTTP, AVPlayer-friendly)
+         ├── Yes, bi-directional → <span class="kw">WebSocket</span>
+         └── Polling tolerable → <span class="kw">REST</span> + ETags
+
+Live video to many viewers (1K+)?
+  └── <span class="kw">HLS / LL-HLS / DASH</span> over CDN (not WebRTC)
+
+Live video, very low latency, ≤1K viewers?
+  └── <span class="kw">WebRTC with SFU</span>, or LL-HLS as compromise</code></pre>
+
+      <h3 id="sec-2d">2d · Vocabulary to Use Correctly</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Term</th><th>One-line definition</th></tr></thead>
+        <tbody>
+          <tr><td>ICE</td><td>Framework that probes candidate network paths and picks the best one</td></tr>
+          <tr><td>STUN</td><td>Lightweight server that tells a peer its public IP/port (NAT discovery)</td></tr>
+          <tr><td>TURN</td><td>Relay server for media when P2P fails; ~15–20% of calls need it</td></tr>
+          <tr><td>SDP</td><td>Session Description Protocol; text describing codecs/streams in offer/answer</td></tr>
+          <tr><td>Signaling server</td><td>Out-of-band channel (you build it) for SDP + ICE candidate exchange</td></tr>
+          <tr><td>Media track</td><td>A single audio or video stream within a peer connection</td></tr>
+          <tr><td>Simulcast</td><td>Sender encodes multiple resolutions; SFU picks one per subscriber</td></tr>
+          <tr><td>Jitter buffer</td><td>Receive-side buffer that smooths variable network latency</td></tr>
+          <tr><td>SFU</td><td>Selective Forwarding Unit; media server routing streams without transcoding</td></tr>
+          <tr><td>MCU</td><td>Multipoint Control Unit; transcodes/mixes streams (more expensive than SFU)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="webrtc-honest">2e · Honest Framing Script</h3>
+      <p>If asked "Have you used WebRTC in production?":</p>
+      <blockquote>
+        <p>"I haven't shipped WebRTC in production — closest I've come is the real-time pipeline I built at Sparrow: SSE-streamed LLM tokens aggregated into TTS audio, synced to AVFoundation video within a 50ms window using Swift Concurrency actors. So I've solved an adjacent class of problem — real-time multi-stream synchronization on iOS with frame-accurate timing — just not over peer-to-peer media."</p>
+        <p>"My mental model for WebRTC: signaling channel (WebSocket) exchanges SDP offer/answer and ICE candidates; STUN discovers public addressing; TURN relays when symmetric NAT blocks direct connect — roughly 15–20% of calls per published telemetry. On iOS you integrate with CallKit and PushKit for OS-level call handling and AVAudioSession with <code>.voiceChat</code> mode."</p>
+        <p>"If I were architecting an eBay Live-style feature from scratch, I'd separate the questions: video distribution at scale is almost certainly LL-HLS over CDN, not WebRTC. But if you wanted sub-second buyer-host interaction, WebRTC P2P or a thin SFU is where I'd start the design conversation."</p>
+      </blockquote>
+      <p>Confident about what you know, explicit about what you haven't shipped, anchored to your real work.</p>
+
+      <h3 id="sec-2f">2f · eBay Live — What's Publicly Known</h3>
+      <ul>
+        <li><strong>Product:</strong> eBay Live launched US 2022 beta, expanded UK 2024, Germany/Australia 2025. Categories: Collectibles &amp; Trading Cards, Luxury, Sneakers, Apparel.</li>
+        <li><strong>Mechanics:</strong> in-stream chat, reactions, soft-close auctions (timer extends if bid in final seconds), Video Receipts ≤180 days, Buy-It-Now overlays.</li>
+        <li><strong>Streaming protocol:</strong> <strong>not publicly documented by eBay engineering.</strong> Don't claim WebRTC. Soft-close + Video Receipts is consistent with HLS/DASH delivery with server-authoritative bid timing — but that's inference.</li>
+        <li><strong>Adoption:</strong> Per Value Added Resource on an Auctiva webinar with eBay's Emma Munguia, "~57.3M of eBay's current ~135M Active Buyers are using the feature."</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3 — COMBINE
+         ============================================================ -->
+    <section id="sec-3">
+      <h2 data-num="03">Combine Refresher — Practical</h2>
+      <p>You used Combine, you're not deeply current. Goal: confidence on the operators they actually ask, SwiftUI integration, async/await bridge, the URLSession+retry pattern.</p>
+
+      <h3 id="sec-3a">3a · Operators You Will Actually Need</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Operator</th><th>What it does</th><th>Common iOS use</th></tr></thead>
+        <tbody>
+          <tr><td><code>map</code></td><td>Transform value 1:1</td><td>Decode-after, reshape DTO</td></tr>
+          <tr><td><code>flatMap</code></td><td>Map each value to a new publisher (merge variant)</td><td>Trigger network call per input</td></tr>
+          <tr><td><code>flatMap(maxPublishers:)</code></td><td>Bound concurrent inner publishers</td><td>Limit concurrent API calls</td></tr>
+          <tr><td><code>switchToLatest</code></td><td>New inner publisher cancels previous</td><td>Search-as-you-type</td></tr>
+          <tr><td><code>combineLatest</code></td><td>Emit on any input change, with latest of each</td><td>Form validation across fields</td></tr>
+          <tr><td><code>zip</code></td><td>Emit pairs only when each input has emitted</td><td>Parallel API calls, both required</td></tr>
+          <tr><td><code>merge</code></td><td>Interleave values from same-typed publishers</td><td>Multiple event sources to one stream</td></tr>
+          <tr><td><code>debounce</code></td><td>Emit only after silence period</td><td>Search box, throttle typing</td></tr>
+          <tr><td><code>throttle</code></td><td>Emit at most one per interval</td><td>Rate-limit hot stream</td></tr>
+          <tr><td><code>removeDuplicates</code></td><td>Suppress consecutive equal values</td><td>Avoid no-op re-render</td></tr>
+          <tr><td><code>scan</code></td><td>Accumulator over time</td><td>Running totals, state machines</td></tr>
+          <tr><td><code>share</code> / <code>multicast</code></td><td>One subscription, many subscribers</td><td>Avoid duplicate network calls</td></tr>
+          <tr><td><code>catch</code> / <code>replaceError</code></td><td>Recover from failure into a new publisher</td><td>Fallback values</td></tr>
+          <tr><td><code>retry(_:)</code></td><td>Re-subscribe on failure N times</td><td>Transient network errors</td></tr>
+          <tr><td><code>receive(on:)</code></td><td>Switch scheduler</td><td>Move to main before UI</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout callout-info">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div><strong>Critical distinction — flatMap variants.</strong> Default <code>flatMap</code> = merge: concurrent inner publishers, results interleaved. <code>.flatMap(maxPublishers: .max(1))</code> ≈ concat: serial. <code>map { ... }.switchToLatest()</code> ≈ switchMap: cancel previous on new input. <strong>This is the search-as-you-type pattern</strong> — the single most common asked exercise.</div>
+      </div>
+
+      <h3 id="sec-3b">3b · PassthroughSubject vs CurrentValueSubject</h3>
+<pre><code><span class="cmt">// PassthroughSubject: no initial value, late subscribers don't see past values.</span>
+<span class="cmt">// Use when: events without state — taps, notifications.</span>
+<span class="kw">let</span> buttonTaps = PassthroughSubject&lt;Void, Never&gt;()
+buttonTaps.send(())
+
+<span class="cmt">// CurrentValueSubject: holds a value, new subscribers immediately get current.</span>
+<span class="cmt">// Use when: state that has a "current" — selected tab, user session, isLoggedIn.</span>
+<span class="kw">let</span> isLoggedIn = CurrentValueSubject&lt;Bool, Never&gt;(<span class="kw">false</span>)
+print(isLoggedIn.value)  <span class="cmt">// direct read</span>
+isLoggedIn.send(<span class="kw">true</span>)</code></pre>
+      <p><strong>Rule:</strong> if a late subscriber needs to know the current state, <code>CurrentValueSubject</code>. Otherwise <code>PassthroughSubject</code>.</p>
+
+      <h3 id="sec-3c">3c · Cancellation &amp; Memory</h3>
+<pre><code><span class="kw">final class</span> <span class="typ">ViewModel</span>: ObservableObject {
+    <span class="kw">@Published private(set) var</span> items: [Item] = []
+    <span class="kw">private var</span> cancellables = Set&lt;AnyCancellable&gt;()
+
+    <span class="kw">func</span> <span class="fn">bind</span>() {
+        service.itemsPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [<span class="kw">weak self</span>] items <span class="kw">in</span>     <span class="cmt">// avoid retain cycle</span>
+                <span class="kw">self</span>?.items = items
+            }
+            .store(<span class="kw">in</span>: &amp;cancellables)
+    }
+}</code></pre>
+      <p><strong>Retain cycle trap:</strong> sink closures capture <code>self</code> strongly by default. Long-lived publisher holding the subscription → cycle. Always <code>[weak self]</code> in sinks on ViewModels. If you forget <code>.store(in:)</code>, the cancellable is deallocated immediately and the pipeline dies silently — common bug, watch for it.</p>
+
+      <h3 id="sec-3d">3d · Combine ↔ async/await Bridge</h3>
+
+      <h4>Publisher → async</h4>
+<pre><code><span class="cmt">// Publisher.values is an AsyncPublisher conforming to AsyncSequence</span>
+<span class="kw">for await</span> location <span class="kw">in</span> locationPublisher.values {
+    handle(location)
+}</code></pre>
+
+      <h4>async function → Publisher (Future)</h4>
+<pre><code><span class="kw">extension</span> <span class="typ">ModelLoader</span> {
+    <span class="kw">func</span> <span class="fn">modelPublisher</span>(<span class="kw">for</span> url: URL) -> AnyPublisher&lt;Model, Error&gt; {
+        Future { promise <span class="kw">in</span>
+            Task {
+                <span class="kw">do</span>    { promise(.success(<span class="kw">try await self</span>.loadModel(from: url))) }
+                <span class="kw">catch</span> { promise(.failure(error)) }
+            }
+        }
+        .eraseToAnyPublisher()
+    }
+}</code></pre>
+
+      <h3 id="sec-3e">3e · When Combine vs async/await + @MainActor</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Use Combine</th><th>Use async/await + @MainActor</th></tr></thead>
+        <tbody>
+          <tr><td>Continuous event streams (typing, gestures, notifications)</td><td>One-shot operations (fetch, save)</td></tr>
+          <tr><td>Heavy operator composition (debounce/switch/combineLatest)</td><td>Linear async flows</td></tr>
+          <tr><td>Reactive transformations across multiple sources</td><td>Sequential business logic</td></tr>
+          <tr><td>Existing Combine codebase</td><td>New code in modern Swift</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>Your default in interview:</strong> "I lean async/await + structured concurrency for new code, and use Combine when I need reactive operators that don't have clean async equivalents — debounced search, multi-source state combination. I bridge with <code>.values</code> when consuming a publisher from an async context."</p>
+
+      <h3 id="sec-3f">3f · Canonical Networking Pipeline</h3>
+<pre><code><span class="kw">struct</span> <span class="typ">APIError</span>: Error { <span class="kw">let</span> underlying: Error }
+
+<span class="kw">func</span> <span class="fn">fetch</span>&lt;T: Decodable&gt;(_ url: URL, as type: T.Type) -> AnyPublisher&lt;T, APIError&gt; {
+    URLSession.shared.dataTaskPublisher(<span class="kw">for</span>: url)
+        .tryMap { data, response <span class="kw">in</span>
+            <span class="kw">guard let</span> http = response <span class="kw">as</span>? HTTPURLResponse,
+                  200..&lt;300 ~= http.statusCode <span class="kw">else</span> {
+                <span class="kw">throw</span> URLError(.badServerResponse)
+            }
+            <span class="kw">return</span> data
+        }
+        .decode(type: T.self, decoder: JSONDecoder())
+        .retry(2)                              <span class="cmt">// transient resilience</span>
+        .mapError { APIError(underlying: $0) } <span class="cmt">// unify error type</span>
+        .receive(on: DispatchQueue.main)       <span class="cmt">// UI thread before sink</span>
+        .eraseToAnyPublisher()
+}</code></pre>
+
+      <h3 id="sec-3g">3g · Likely Combine Playground Exercises</h3>
+      <p>Based on the Taro report ("implement/fix functions in pre-written playgrounds, also build a simple UI"), expect 1–2 of these in Round 2:</p>
+      <ol>
+        <li><strong>Debounced search:</strong> given a text-field publisher, return search results with debounce, dedupe, cancel-previous.</li>
+        <li><strong>Combine two streams:</strong> "user input" + "remote results" → display joined state. (<code>combineLatest</code>.)</li>
+        <li><strong>Error handling + retry:</strong> wrap a flaky fetch with retry-2 + fallback. (<code>retry(2).catch { _ in Just(fallback) }</code>.)</li>
+        <li><strong>Multicast a network call:</strong> "two views need the same data — make sure we only call the API once." (<code>.share()</code>.)</li>
+      </ol>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4 — ARCHITECTURE
+         ============================================================ -->
+    <section id="sec-4">
+      <h2 data-num="04">Round 1 — Architecture Prep</h2>
+
+      <h3 id="sec-4a">4a · SOLID Applied to Swift</h3>
+
+      <h4>S — Single Responsibility</h4>
+<pre><code><span class="cmt">// VIOLATION: ViewModel does network, parsing, persistence, formatting.</span>
+<span class="kw">final class</span> <span class="typ">ProductViewModel</span>: ObservableObject {
+    <span class="kw">@Published var</span> displayPrice: String = <span class="str">""</span>
+    <span class="kw">func</span> <span class="fn">load</span>() <span class="kw">async</span> {
+        <span class="kw">let</span> data = <span class="kw">try</span>? <span class="kw">await</span> URLSession.shared.data(from: url).0
+        <span class="kw">let</span> product = <span class="kw">try</span>? JSONDecoder().decode(Product.self, from: data!)
+        <span class="kw">try</span>? DiskCache.save(product!)
+        displayPrice = NumberFormatter.currency.string(from: product!.price <span class="kw">as</span> NSNumber)!
+    }
+}
+
+<span class="cmt">// FIX: each collaborator has one reason to change.</span>
+<span class="kw">final class</span> <span class="typ">ProductViewModel</span>: ObservableObject {
+    <span class="kw">@Published var</span> displayPrice: String = <span class="str">""</span>
+    <span class="kw">private let</span> repo: ProductRepository
+    <span class="kw">private let</span> formatter: PriceFormatting
+
+    <span class="kw">init</span>(repo: ProductRepository, formatter: PriceFormatting) {
+        <span class="kw">self</span>.repo = repo; <span class="kw">self</span>.formatter = formatter
+    }
+
+    <span class="kw">func</span> <span class="fn">load</span>() <span class="kw">async</span> {
+        <span class="kw">guard let</span> product = <span class="kw">try</span>? <span class="kw">await</span> repo.fetch() <span class="kw">else</span> { <span class="kw">return</span> }
+        displayPrice = formatter.format(product.price)
+    }
+}</code></pre>
+
+      <h4>O — Open/Closed (extension over modification; in Swift = protocols)</h4>
+<pre><code><span class="kw">protocol</span> <span class="typ">Discount</span> { <span class="kw">func</span> <span class="fn">apply</span>(to price: Decimal) -> Decimal }
+
+<span class="kw">struct</span> <span class="typ">PercentDiscount</span>: Discount {
+    <span class="kw">let</span> percent: Decimal
+    <span class="kw">func</span> <span class="fn">apply</span>(to price: Decimal) -> Decimal { price * (1 - percent) }
+}
+<span class="kw">struct</span> <span class="typ">FlatDiscount</span>: Discount {
+    <span class="kw">let</span> amount: Decimal
+    <span class="kw">func</span> <span class="fn">apply</span>(to price: Decimal) -> Decimal { max(0, price - amount) }
+}
+<span class="cmt">// Adding a new Discount type doesn't modify existing code — just conform.</span></code></pre>
+      <p>Prefer protocols + structs over subclassing in Swift. Subclassing locks you into a single inheritance chain; <code>final class</code> everything you don't need open.</p>
+
+      <h4>L — Liskov Substitution</h4>
+      <p>LSP in Swift breaks when a protocol conformance silently changes contract:</p>
+<pre><code><span class="kw">protocol</span> <span class="typ">Storage</span> {
+    <span class="kw">func</span> <span class="fn">save</span>(_ item: Item) <span class="kw">throws</span>  <span class="cmt">// contract: throws only on I/O error</span>
+}
+
+<span class="kw">struct</span> <span class="typ">InMemoryStorage</span>: Storage {
+    <span class="kw">func</span> <span class="fn">save</span>(_ item: Item) <span class="kw">throws</span> {
+        <span class="kw">if</span> item.id.isEmpty { <span class="kw">throw</span> ValidationError.empty }  <span class="cmt">// VIOLATION</span>
+    }
+}</code></pre>
+      <p>Fix: narrow the protocol's error type via typed throws (Swift 6) or document the contract precisely. Other LSP traps: overriding a method to require a stricter precondition; conforming to <code>Equatable</code> in a way that breaks transitivity.</p>
+
+      <h4>I — Interface Segregation</h4>
+<pre><code><span class="cmt">// VIOLATION: fat protocol</span>
+<span class="kw">protocol</span> <span class="typ">UserService</span> {
+    <span class="kw">func</span> <span class="fn">login</span>(...) <span class="kw">async throws</span> -> User
+    <span class="kw">func</span> <span class="fn">logout</span>() <span class="kw">async</span>
+    <span class="kw">func</span> <span class="fn">fetchProfile</span>(id: String) <span class="kw">async throws</span> -> Profile
+    <span class="kw">func</span> <span class="fn">updateProfile</span>(...) <span class="kw">async throws</span>
+    <span class="kw">func</span> <span class="fn">uploadAvatar</span>(...) <span class="kw">async throws</span>
+    <span class="kw">func</span> <span class="fn">deleteAccount</span>() <span class="kw">async throws</span>
+}
+
+<span class="cmt">// FIX: split by client need</span>
+<span class="kw">protocol</span> <span class="typ">Authenticating</span> { <span class="kw">func</span> <span class="fn">login</span>(...); <span class="kw">func</span> <span class="fn">logout</span>() }
+<span class="kw">protocol</span> <span class="typ">ProfileFetching</span> { <span class="kw">func</span> <span class="fn">fetchProfile</span>(id: String) <span class="kw">async throws</span> -> Profile }
+<span class="kw">protocol</span> <span class="typ">ProfileMutating</span> { <span class="kw">func</span> <span class="fn">updateProfile</span>(...) <span class="kw">async throws</span> }</code></pre>
+      <p>A view that only needs to read a profile shouldn't depend on a protocol that can delete the account.</p>
+
+      <h4>D — Dependency Inversion</h4>
+<pre><code><span class="cmt">// High-level depends on abstraction.</span>
+<span class="kw">protocol</span> <span class="typ">AnalyticsLogging</span> { <span class="kw">func</span> <span class="fn">log</span>(_ event: AnalyticsEvent) }
+
+<span class="kw">final class</span> <span class="typ">CheckoutFlow</span> {
+    <span class="kw">private let</span> analytics: AnalyticsLogging  <span class="cmt">// protocol, not FirebaseAnalytics</span>
+    <span class="kw">init</span>(analytics: AnalyticsLogging) { <span class="kw">self</span>.analytics = analytics }
+}</code></pre>
+      <p><strong>Init vs property injection:</strong> Init injection is the default — mandatory deps, easy to test, immutable. Property injection only when you can't init-inject — SwiftUI views constructed by the framework, or circular dependencies.</p>
+
+      <h3 id="sec-4b">4b · Architecture Trade-offs</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Architecture</th><th>When it shines</th><th>When it breaks</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MVVM</strong></td><td>Small-to-mid apps; SwiftUI's <code>@Published</code>/<code>@Observable</code> makes it nearly free; clear test seam at VM</td><td>"Massive ViewModel" at scale; no built-in navigation; SwiftData fights it</td></tr>
+          <tr><td><strong>TCA</strong></td><td>State-heavy apps, complex flows, large teams, deep testability via TestStore</td><td>Steep learning curve; build-time cost; opinionated 3rd-party deps; fights SwiftUI's native idioms</td></tr>
+          <tr><td><strong>VIPER</strong></td><td>Was popular for navigation-heavy UIKit apps with very large teams</td><td>Heavy ceremony, out of step with SwiftUI</td></tr>
+          <tr><td><strong>Coordinator</strong></td><td>Decoupling navigation from views, deep links, multi-flow apps</td><td>Coordinator hierarchy can mirror navigation and become its own complexity</td></tr>
+          <tr><td><strong>MVP</strong></td><td>Passive views with UIKit; explicit Presenter→View protocol</td><td>Verbose vs MVVM with no real upside in SwiftUI</td></tr>
+        </tbody>
+      </table></div>
+
+      <p><strong>Your honest TCA take:</strong> "Haven't shipped it. Understand the model: State, Action, Reducer, Effect, dependencies. Big wins on testability and unidirectional flow. Real costs: build time, learning curve. Public migrations go both directions — Tripadvisor's principal engineer wrote on InfoQ that they moved <em>to</em> TCA because 'perhaps the most painful aspect of our MVVM-C implementation is the navigation structure.' Other teams have migrated back to MVVM citing build time and stack depth at scale. So it's a trade-off with team context, not a winner."</p>
+
+      <h3 id="sec-4c">4c · Architecture-Flavored Coding Challenges</h3>
+      <p>Based on the Taro report, Round 1 is <strong>"sample code provided, fix errors / improve it"</strong> — not whiteboard LeetCode. Expect one of:</p>
+
+      <h4>Pattern A — Refactor a Massive View Controller/ViewModel</h4>
+      <p>Read 2–3 min, identify responsibilities out loud. Propose layers: VC/View → ViewModel → Service/Repository → Networking. Extract formatting into a stateless helper. Inject dependencies via init protocols.</p>
+
+      <h4>Pattern B — Actor-based LRU Cache</h4>
+<pre><code><span class="kw">protocol</span> <span class="typ">Cache</span> {
+    <span class="kw">associatedtype</span> Key: Hashable
+    <span class="kw">associatedtype</span> Value
+    <span class="kw">func</span> <span class="fn">get</span>(_ key: Key) <span class="kw">async</span> -> Value?
+    <span class="kw">func</span> <span class="fn">set</span>(_ key: Key, _ value: Value) <span class="kw">async</span>
+    <span class="kw">func</span> <span class="fn">remove</span>(_ key: Key) <span class="kw">async</span>
+}
+
+<span class="kw">actor</span> <span class="typ">LRUCache</span>&lt;Key: Hashable, Value&gt;: Cache {
+    <span class="kw">private var</span> storage: [Key: Node] = [:]
+    <span class="kw">private var</span> head: Node?
+    <span class="kw">private var</span> tail: Node?
+    <span class="kw">private let</span> capacity: Int
+
+    <span class="kw">init</span>(capacity: Int) { <span class="kw">self</span>.capacity = capacity }
+
+    <span class="kw">func</span> <span class="fn">get</span>(_ key: Key) <span class="kw">async</span> -> Value? {
+        <span class="kw">guard let</span> node = storage[key] <span class="kw">else</span> { <span class="kw">return nil</span> }
+        moveToHead(node)
+        <span class="kw">return</span> node.value
+    }
+
+    <span class="kw">func</span> <span class="fn">set</span>(_ key: Key, _ value: Value) <span class="kw">async</span> {
+        <span class="kw">if let</span> node = storage[key] {
+            node.value = value
+            moveToHead(node)
+        } <span class="kw">else</span> {
+            <span class="kw">let</span> node = Node(key: key, value: value)
+            storage[key] = node
+            addToHead(node)
+            <span class="kw">if</span> storage.count &gt; capacity, <span class="kw">let</span> tail = tail {
+                storage.removeValue(forKey: tail.key)
+                removeNode(tail)
+            }
+        }
+    }
+}</code></pre>
+      <p><em>Senior signals: actor for thread safety, protocol abstraction, generic over Key/Value, explicit capacity, eviction policy named.</em></p>
+
+      <h4>Pattern C — Deduping Loader</h4>
+<pre><code><span class="kw">actor</span> <span class="typ">Loader</span>&lt;Key: Hashable, Value&gt; {
+    <span class="kw">private var</span> inflight: [Key: Task&lt;Value, Error&gt;] = [:]
+    <span class="kw">private let</span> fetch: (Key) <span class="kw">async throws</span> -> Value
+
+    <span class="kw">init</span>(fetch: <span class="kw">@escaping</span> (Key) <span class="kw">async throws</span> -> Value) { <span class="kw">self</span>.fetch = fetch }
+
+    <span class="kw">func</span> <span class="fn">load</span>(_ key: Key) <span class="kw">async throws</span> -> Value {
+        <span class="kw">if let</span> existing = inflight[key] { <span class="kw">return try await</span> existing.value }
+        <span class="kw">let</span> task = Task { <span class="kw">try await</span> fetch(key) }
+        inflight[key] = task
+        <span class="kw">defer</span> { inflight[key] = <span class="kw">nil</span> }
+        <span class="kw">return try await</span> task.value
+    }
+}</code></pre>
+      <p><em>Senior signals: dedupe with Task caching, actor isolation, <code>defer</code> for cleanup, no captured <code>self</code> race.</em></p>
+
+      <h3 id="sec-4d">4d · Round 1 Talking Points</h3>
+      <p>10 things to say with conviction:</p>
+      <ol>
+        <li>"I default to MVVM with protocol-based DI; I add coordinators for navigation when flows get complex; I'd evaluate TCA at multi-team scale."</li>
+        <li>"Init injection by default, property injection only where init isn't possible."</li>
+        <li>"Actor for shared mutable state; MainActor on the ViewModel; structured concurrency at boundaries."</li>
+        <li>"I model errors as enums with associated values at the API boundary, then map to user-facing errors at the presentation layer."</li>
+        <li>"Composition over inheritance, and <code>final class</code> by default."</li>
+        <li>"Sendable for cross-isolation values; I lean on Swift 6's strict concurrency to surface races at compile time."</li>
+        <li>"I split protocols by client need — interface segregation prevents a view from depending on capabilities it doesn't use."</li>
+        <li>"I keep ViewModels free of UIKit/SwiftUI imports — that's the test that the abstraction holds."</li>
+        <li>"Modularization pays for itself at scale — at Group 107 I led a three-tier refactor that cut build time ~30%, maintenance ~40%, and lifted coverage from 15% to 60%."</li>
+        <li>"For massive view controllers, the diagnostic is: how many reasons does this file have to change? More than two, split time."</li>
+      </ol>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5 — STAR
+         ============================================================ -->
+    <section id="sec-5">
+      <h2 data-num="05">Round 4 — STAR Delivery Coaching</h2>
+
+      <h3 id="sec-5a">5a · Critical Gaps — Push Back</h3>
+
+      <div class="callout callout-warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong>Your "mistake" story (AVFoundation leak) is about a BUG, not a JUDGMENT mistake.</strong> An HM round asking for a mistake is probing whether you can identify <em>when your read on something was wrong</em>. A bug story is structurally a hero arc, not a learning arc.</div>
+      </div>
+
+      <p><strong>Develop a second mistake story.</strong> Angles from your real history:</p>
+      <ul>
+        <li><strong>Premature abstraction at Sparrow.</strong> Did you design a pipeline module assuming requirements that turned out wrong, then have to undo it?</li>
+        <li><strong>Hiring/team-shape miscall at Group 107.</strong> Did you advocate to add a senior when you needed a mid, or vice versa?</li>
+        <li><strong>Wrong tech bet that you reversed.</strong> React Native binding layers, AI tooling onboarding — anywhere you bet, learned, and pivoted.</li>
+        <li><strong>Misjudged a stakeholder.</strong> Thought the product team would agree to scope cut, didn't, had to renegotiate publicly.</li>
+      </ul>
+
+      <div class="callout callout-warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong>Your disagreement story (API Manager rebuild) ends with you winning.</strong> HMs asking for disagreement are often looking for intellectual humility under pressure. Develop a "I disagreed but committed" or "I backed down and was glad I did" story.</div>
+      </div>
+
+      <p><strong>All your stories are 3–5 min versions. An HM round goes 4 follow-up layers deep.</strong> Each story needs pre-loaded depth for 5–7 likely follow-ups. See 5b.</p>
+
+      <h3 id="sec-5b">5b · Pre-loaded Depth — Existing Stories</h3>
+
+      <!-- STORY A — SPARROW PIPELINE -->
+      <div class="story">
+        <div class="story-tag">Story A · Most proud</div>
+        <div class="story-title">Sparrow Real-Time AI Feedback Pipeline</div>
+
+        <h5>90-second compressed</h5>
+        <blockquote>"At Sparrow I built the real-time AI feedback engine for our golf coaching product. It streams an LLM analysis of a swing, runs token-level TTS, and syncs the audio to the exact video frame the model is talking about — within a 50ms window in production. Three subsystems had to behave as one: SSE streaming from the model gateway, AVFoundation playback, and Swift Concurrency actors holding the shared timing state. I chose SSE over WebSockets because partial-response handling is simpler and we only needed server-to-client. Shipped the streaming client in 11 days end-to-end."</blockquote>
+
+        <h5>4-minute expanded — adds</h5>
+        <ul>
+          <li><em>Situation:</em> Sparrow's differentiator is feedback the moment swing analysis completes, synced to video so the coach is talking about <em>this</em> frame.</li>
+          <li><em>Task:</em> originally 2–3 second lag; product needed under 50ms perceptual sync.</li>
+          <li><em>Action:</em> Instruments Time Profiler → SSE chunk processing on main thread. Moved SSE parsing to a structured-concurrency task with an actor owning the token buffer. Built a sync layer keyed off AVPlayerItem currentTime + server-emitted "anchor frame" per token group. Streaming TTS aligned to those anchors. Three SPM packages: Transport, Sync, Playback. End-to-end Swift Concurrency.</li>
+          <li><em>Result:</em> 50ms sync holds in production. Investor demo unblocked. SSE streaming client shipped in 11 days.</li>
+        </ul>
+
+        <h5>Pre-loaded follow-ups</h5>
+
+        <details class="followup"><summary>Why SSE over WebSockets?</summary>
+        <div class="followup-body"><p>Only needed server→client; SSE is plain HTTP/1.1 chunked, native URLSession bytes API, no separate framing protocol. Partial-response handling is just appending to a buffer and scanning for <code>\n\n</code>. WebSockets would add a framing layer and bidirectional state we didn't need.</p></div></details>
+
+        <details class="followup"><summary>Walk me through the actor design.</summary>
+        <div class="followup-body"><p>One <code>SyncActor</code> owns timing state: server-emitted anchor frames, current playback time, pending tokens. Tokens come in on a Task consuming the SSE stream; playback updates come from AVPlayerItem's periodic time observer; both call into the actor. UI reads via a MainActor-bound published value. Sendable types throughout — Swift 6 strict concurrency caught two cross-actor mutations during development.</p></div></details>
+
+        <details class="followup"><summary>How did you measure the 50ms?</summary>
+        <div class="followup-body"><p>OSLog signposts at three points: token-emitted-from-model, audio-frame-queued-to-AVPlayer, video-frame-displayed (via AVPlayerItemOutput host-time). Difference between video frame timestamp and audio cue is sync error. p95 in production telemetry stays under 50ms; p99 around 80ms under poor network.</p></div></details>
+
+        <details class="followup"><summary>What would you do differently?</summary>
+        <div class="followup-body"><p>The Sync module API took two iterations because I designed it before the latency target was final. I'd have validated the target with product before architecting around 200ms. Second, I'd have invested in a record/replay harness earlier.</p></div></details>
+
+        <details class="followup"><summary>What was hardest about debugging this?</summary>
+        <div class="followup-body"><p>Heisenbugs — observing changes the timing. I leaned on OSLog signposts visualized in Instruments rather than breakpoints, and built a synthetic-load harness that ran the pipeline against canned SSE streams so I could reproduce timing issues deterministically.</p></div></details>
+
+        <details class="followup"><summary>How did you handle backpressure?</summary>
+        <div class="followup-body"><p>Token producer → TTS → AVQueuePlayer. AVPlayer is the rate limiter — if audio queue gets deep, SyncActor pauses pulling from SSE until queue drains below threshold. URLSession bytes API gives natural async backpressure on the SSE consumer.</p></div></details>
+
+        <details class="followup"><summary>What happens on network drop mid-stream?</summary>
+        <div class="followup-body"><p>SSE parser sees the connection terminate, surfaces an error to SyncActor which decides: if mid-token, replay last anchor; if between tokens, reconnect with <code>Last-Event-ID</code> header. User sees "reconnecting…" after 500ms of no tokens.</p></div></details>
+
+        <div class="lesson"><strong>Lesson to land:</strong> "The architectural call I'm proudest of is committing to Swift Concurrency end-to-end instead of mixing Combine for the streaming path. It paid off in debuggability and in compile-time race detection."</div>
+      </div>
+
+      <!-- STORY B — GROUP 107 -->
+      <div class="story">
+        <div class="story-tag">Story B · Leadership</div>
+        <div class="story-title">Group 107 Three-Tier Modular Refactor</div>
+
+        <h5>90-second compressed</h5>
+        <blockquote>"At Israel IT / Group 107 I led 5+ engineers through a three-tier modular refactor — foundation, feature, app — on a multi-tenant iOS platform. I got product to fund 20% of capacity on it by quantifying the cost of the existing architecture. Outcome: build time down ~30%, maintenance effort down ~40%, test coverage from 15% to 60%, two new tenants shipped on time during the migration."</blockquote>
+
+        <h5>4-minute expanded — adds</h5>
+        <ul>
+          <li><em>Situation:</em> multi-tenant platform, six tenants, monolithic target, builds approaching 8 minutes locally, coverage 15%, new tenant = 3–4 weeks of engineering.</li>
+          <li><em>Action:</em> Mapped dependencies → circular imports were the structural problem. Three tiers: Foundation (utilities, networking, persistence), Feature (per-domain modules, no UI), App (tenant-specific targets). One-page memo to product → 20% capacity funded. Migrated incrementally — one feature module per sprint, never broke main. CI gates: no new circular deps, coverage can't regress.</li>
+          <li><em>Result:</em> ~30% build time, ~40% maintenance, 15→60% coverage, two new tenants on time.</li>
+        </ul>
+
+        <h5>Pre-loaded follow-ups</h5>
+
+        <details class="followup"><summary>Why three tiers, not two or five?</summary>
+        <div class="followup-body"><p>Two collapses Foundation and Feature, leaking utility coupling into business code. Five over-fits — I tried five on paper, the Feature/UI split wasn't load-bearing because most features were small enough that splitting them just added boilerplate. Three was the minimum that solved circular-deps and matched our team's mental model.</p></div></details>
+
+        <details class="followup"><summary>How did you sell 20% capacity to product?</summary>
+        <div class="followup-body"><p>One-page memo, three numbers: average new-tenant delivery time, defect rate by module, time-to-feature for the last five features. Projected — by Q4 a new tenant would take 6+ weeks. Product cared because the sales pipeline had two tenants queued.</p></div></details>
+
+        <details class="followup"><summary>How did you avoid the rewrite trap?</summary>
+        <div class="followup-body"><p>No new target, no big-bang switch. Each sprint extracted one feature into its own SPM package and kept old code in place until callers migrated. Could have stopped at any point and shipped.</p></div></details>
+
+        <details class="followup"><summary>What did you do when an engineer pushed back?</summary>
+        <div class="followup-body"><p>One senior was skeptical the build-time win was real. I pair-programmed the first extraction with him, we measured locally, his module shaved 90 seconds off cold builds. He became the loudest advocate. Lesson: skeptics convert on data they helped collect.</p></div></details>
+
+        <details class="followup"><summary>What broke?</summary>
+        <div class="followup-body"><p>Two misses. I underestimated how much our Networking module had crept into UI — extracting it took a sprint longer than scoped. Second, our CI's coverage gate caught a regression but our crash gate didn't — we shipped a release with a regression in tenant-specific theming that took two days to find. Added per-tenant smoke tests to CI after that.</p></div></details>
+
+        <details class="followup"><summary>How did you measure the ~40% maintenance reduction?</summary>
+        <div class="followup-body"><p>Tracked bug-fix lead time before/after, per-module. Before: median 3.2 days from report to merge. After: 1.9 days. The 40% number is the delta on that metric across a quarter, with caveats — some is team learning, not pure architecture.</p></div></details>
+
+        <details class="followup"><summary>Would you do TCA or full Clean Architecture if you redid it?</summary>
+        <div class="followup-body"><p>Probably not full Clean — overhead wasn't worth it at our team size. I'd evaluate TCA for the per-tenant feature layer specifically, because state-bug class was our second-largest defect category. But I'd pilot on one module before committing.</p></div></details>
+
+        <div class="lesson"><strong>Lesson to land:</strong> "The hardest part of a structural refactor isn't the design — it's the political case. Quantifying the cost of the status quo is what unlocked the capacity."</div>
+      </div>
+
+      <!-- STORY C — AVFOUNDATION LEAK -->
+      <div class="story">
+        <div class="story-tag">Story C · Painful bug (NOT your mistake story)</div>
+        <div class="story-title">AVFoundation Memory Leak</div>
+
+        <h5>90-second compressed</h5>
+        <blockquote>"At Sparrow we had a crash class showing up in Crashlytics only after long sessions — memory pressure terminations on devices like iPhone 12. Instruments Allocations on a simulated 20-session loop showed AVPlayerItem KVO observers accumulating across sessions — teardown wasn't removing them. Fix: explicit observer lifecycle in the playback module and a CI stress test running 20 consecutive sessions. Crash rate dropped ~20%."</blockquote>
+
+        <h5>Pre-loaded follow-ups</h5>
+
+        <details class="followup"><summary>Why did Leaks miss it?</summary>
+        <div class="followup-body"><p>AVFoundation's KVO observer registry holds raw pointers — they don't show as Swift ARC cycles. Allocations + a deterministic repro is the right tool. Leaks is for ARC cycles; Allocations is for "memory grows when it shouldn't."</p></div></details>
+
+        <details class="followup"><summary>Why "memory pressure" instead of OOM?</summary>
+        <div class="followup-body"><p>iOS terminates apps under memory pressure via Jetsam before a true OOM. Crashlytics sees the termination reason. The signal was termination correlated with session count, not crash signature.</p></div></details>
+
+        <details class="followup"><summary>Could you have caught this in dev?</summary>
+        <div class="followup-body"><p>Yes — and we should have. A 20-session stress run is cheap, we just didn't have it. That's now a standing CI gate.</p></div></details>
+
+        <details class="followup"><summary>What did you change about how the module is built?</summary>
+        <div class="followup-body"><p>Made the playback module's <code>Session</code> type an <code>actor</code> with an explicit <code>teardown() async</code> and a <code>deinit</code> precondition that fails fast in debug if teardown wasn't called. Observer registration goes through one entry point that records into a <code>[CancellationToken]</code> array drained on teardown. Hard to leak by accident now.</p></div></details>
+
+        <div class="lesson"><strong>Lesson to land:</strong> "The real bug was that observer lifecycle was implicit. The leak was a symptom; the cure was making lifecycle explicit at the type level."</div>
+      </div>
+
+      <!-- STORY D — API MANAGER REBUILD -->
+      <div class="story">
+        <div class="story-tag">Story D · Disagreement (always wins — pair with a "backed down" story)</div>
+        <div class="story-title">API Manager Rebuild</div>
+
+        <h5>90-second compressed</h5>
+        <blockquote>"At Group 107 I believed our API Manager needed a ground-up rewrite — global mutable state, race conditions, inconsistent error mapping. Team felt mid-project rewrite was too risky. I made the case once with two specific bugs that had resurfaced as evidence. Proposed parallel implementation — new manager alongside old, endpoint-by-endpoint migration, per-endpoint rollback. Team agreed to try two endpoints. Both shipped cleaner, crash rate dropped, full migration approved."</blockquote>
+
+        <h5>Pre-loaded follow-ups</h5>
+
+        <details class="followup"><summary>What if parallel implementation hadn't worked on the first two endpoints?</summary>
+        <div class="followup-body"><p>Would have reverted both flags and stuck with the old manager. Whole point of parallel-impl was the cost of being wrong was bounded.</p></div></details>
+
+        <details class="followup"><summary>Why didn't you just fix the bugs in the old manager?</summary>
+        <div class="followup-body"><p>I considered it. The bugs were symptoms of a structural issue: the manager held a shared mutable session cache that wasn't synchronized. Fixing symptoms patched the visible bugs without removing the class. I needed evidence to justify the rewrite, which is why I led with the bugs.</p></div></details>
+
+        <details class="followup"><summary>Strongest version of the team's pushback?</summary>
+        <div class="followup-body"><p>That a mid-project rewrite even behind flags burns review and QA cycles that could ship features. That's real. I countered with: the bugs we're fixing repeatedly <em>also</em> cost cycles, and the rewrite amortizes. But it's a judgment call, and if our roadmap had been more fragile, I might have lost the argument and been right to.</p></div></details>
+
+        <div class="lesson"><strong>Lesson to land:</strong> "When the team's risk tolerance is low, parallel implementation with per-unit rollback collapses the cost of being wrong."</div>
+      </div>
+
+      <!-- STORY E — INVESTOR DEMO -->
+      <div class="story">
+        <div class="story-tag">Story E · Under pressure</div>
+        <div class="story-title">Sparrow Investor Demo, 3 Days Notice</div>
+
+        <h5>90-second compressed</h5>
+        <blockquote>"Three days before a Sparrow investor demo, the real-time feedback had 2–3 seconds of lag — unacceptable for the pitch. I profiled instead of guessing, found SSE chunk processing was on the main thread, moved it to a structured concurrency task off-main with an actor owning buffer state. Got latency under 400ms in two days. Demo went well, round closed."</blockquote>
+
+        <h5>Pre-loaded follow-ups</h5>
+
+        <details class="followup"><summary>What if profiling had pointed somewhere else?</summary>
+        <div class="followup-body"><p>I had a rollback option: ship the feature as a non-realtime version (load full analysis, then play) for the demo specifically. Would have triggered Wednesday night if profile hadn't pointed at something actionable.</p></div></details>
+
+        <details class="followup"><summary>How did you avoid the panic-coding trap?</summary>
+        <div class="followup-body"><p>Strict rule: no commits until I've measured. First hour reproducing the lag deterministically and getting Instruments traces. Once bottleneck was identified, fix was small.</p></div></details>
+
+        <details class="followup"><summary>Did the fix introduce new bugs?</summary>
+        <div class="followup-body"><p>One — moving the buffer to an actor introduced a subtle ordering issue where tokens could arrive at SyncActor out of order under high concurrency. Caught it in the post-demo week with the harness.</p></div></details>
+
+        <div class="lesson"><strong>Lesson to land:</strong> "Under pressure, the temptation is to guess and code. The discipline is to profile first even when the clock is loud. The fix took two hours; the diagnosis took six."</div>
+      </div>
+
+      <!-- STORY F — ELEKS -->
+      <div class="story">
+        <div class="story-tag">Story F · UX win</div>
+        <div class="story-title">Eleks Load Time 86% Reduction</div>
+
+        <h5>90-second compressed</h5>
+        <blockquote>"At Eleks, the flagship feature's main screen took 3.5 seconds to load — bad enough that engagement metrics flagged it. Time Profiler showed continuous re-rendering of list items and animations from upstream view invalidations. Traced the cycle, broke it, screen now loads in 0.5 seconds — 86% reduction."</blockquote>
+
+        <h5>Pre-loaded follow-ups</h5>
+
+        <details class="followup"><summary>How did you isolate that it was renders, not network?</summary>
+        <div class="followup-body"><p>Loaded a fixture dataset locally — load time didn't change. Network was already cached. The 3.5s was post-data, pre-paint.</p></div></details>
+
+        <details class="followup"><summary>Did the fix regress anything?</summary>
+        <div class="followup-body"><p>The decoupled notification meant one downstream feature got slightly stale data for ~100ms after a state change. Acceptable for that feature, validated with PM.</p></div></details>
+
+        <div class="lesson"><strong>Lesson to land:</strong> "Perceived performance is structural. The 86% win wasn't about making code faster — it was about removing work that didn't need to happen."</div>
+      </div>
+
+      <h3 id="sec-5c">5c · Pacing the 1-Hour HM Round</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Time</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td>0–5 min</td><td>Warmup, "tell me about yourself"</td></tr>
+          <tr><td>5–10 min</td><td>"Why eBay / what are you looking for"</td></tr>
+          <tr><td>10–45 min</td><td>3–4 behavioral deep dives, each pressure-tested</td></tr>
+          <tr><td>45–55 min</td><td>Curveball or values question, or another behavioral</td></tr>
+          <tr><td>55–60 min</td><td>Your questions for them</td></tr>
+        </tbody>
+      </table></div>
+
+      <p><strong>Story planning rules:</strong></p>
+      <ul>
+        <li>Plan <strong>5 stories</strong> ready, not 10. They'll get through 3–4 deep.</li>
+        <li>For each story: 90-sec, 4-min, and ~6 follow-ups loaded.</li>
+        <li><strong>Signal density >> story count.</strong> A 4-minute story with 3 specific numbers and one named technical decision beats a 7-minute story with vibes.</li>
+      </ul>
+
+      <h3 id="sec-5d">5d · Warmup Answers (60–90s each)</h3>
+
+      <h4>"Tell me about yourself" — 90s</h4>
+      <blockquote>"8+ years iOS, currently Lead iOS at Sparrow building real-time AI golf coaching — my main project is a pipeline that streams LLM analysis, runs token-level TTS, and syncs audio to AVFoundation video within a 50ms window. Before that I was iOS team lead at Group 107 for three years, leading five engineers on a multi-tenant platform — led a modular refactor that cut build time 30% and lifted coverage from 15% to 60%. Earlier roles included a flagship-feature performance project at Eleks where I cut a load time 86%. My core depth is Swift Concurrency, SwiftUI + UIKit interop, and real-time / networking-heavy iOS. I work AI-natively day-to-day with Claude Code and Codex with human review at module boundaries. I'm here because eBay's mobile-platform scale and the real-time surface in eBay Live overlap exactly with what I've been building."</blockquote>
+
+      <h4>"Why eBay?" — 60s</h4>
+      <blockquote>"Three reasons. One, scale — eBay's iOS app is one of the longest-running native shopping apps, with over 200 developers, product managers, and quality engineers on the mobile org per their public anniversary post. Two, the real-time surface — eBay Live and live bidding are the same class of problem I've been solving at Sparrow. Three, the mobile platform team's track record — moving from monthly to weekly releases, the Component Architecture work, the early Apple Silicon pivot. The team plays the long game on platform investments, which is the engineering culture I want to contribute to."</blockquote>
+
+      <h4>"What are your strengths?" — 45s</h4>
+      <blockquote>"Three: real-time pipelines on iOS — Swift Concurrency end-to-end, AVFoundation, low-latency networking. Modularization and architecture leadership — getting a team aligned on a refactor and shipping incrementally without blocking roadmap. And technical communication — I write decisions down, I argue them on data, I pair-program through skepticism. Where I'm investing right now: I haven't shipped WebRTC or TCA in production, both on my study list."</blockquote>
+
+      <h3 id="sec-5e">5e · Behavioral Framings to Be Ready For</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Prompt</th><th>Which story to reframe</th></tr></thead>
+        <tbody>
+          <tr><td>"Tell me about a time you mentored someone through a hard problem"</td><td>Group 107 refactor → the skeptical senior you paired with. Skeptics convert on data they helped collect.</td></tr>
+          <tr><td>"Tell me about a time you delivered hard feedback to a peer"</td><td>If no real one: be honest and pivot — "What I've done more often is hard <em>upward</em> feedback — making the case to product that we needed a refactor when the easier answer was to ship features."</td></tr>
+          <tr><td>"Tell me about a time you changed your mind"</td><td>Sparrow latency target reset 200ms→50ms, or initial Combine choice you'd flip to async/await today. Hold opinions strongly, hold them loosely.</td></tr>
+          <tr><td>"Tell me about a time you said no to a product ask"</td><td>API Manager inverted — traded the immediate ask for a structural fix that unblocked the next three asks.</td></tr>
+          <tr><td>"Tell me about a time you influenced without authority"</td><td>Group 107 refactor selling — 5+ engineers were peers, not reports. The 1-page memo, the data, the pilot module.</td></tr>
+          <tr><td>"Tell me about a time you failed to deliver"</td><td>Develop a real one. Be specific about what missed (scope, date, quality), what you did, what you'd do differently.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="sec-5f">5f · Questions to Ask the HM</h3>
+      <p><strong>Top 5 by signal:</strong></p>
+      <ol>
+        <li><strong>"What does the iOS team's roadmap look like for the next 2 quarters, and where would this role sit in it?"</strong> — Signals you think in terms of roadmap and ownership.</li>
+        <li><strong>"How is technical debt managed on the iOS codebase? Is there explicit capacity for platform work?"</strong> — The question every senior cares about.</li>
+        <li><strong>"Where does the iOS team stand on SwiftUI adoption, and what's the migration thesis for the legacy parts of the app?"</strong> — Specific, technical, thoughtful about a 15-year-old codebase.</li>
+        <li><strong>"What's the bar for a senior iOS hire here — what does a great first 6 months look like?"</strong> — Gives you what to deliver against.</li>
+        <li><strong>"What's the hardest technical problem the iOS team has solved in the last year, and what's the hardest one open right now?"</strong> — Concrete signal on team caliber.</li>
+      </ol>
+      <p><strong>Backup:</strong> Component Architecture and Experience Service patterns; A/B testing on iOS with Touchstone; release pipeline at weekly cadence; iOS team's interaction with eBay Live engineering.</p>
+      <p><strong>Avoid:</strong> anything answerable by reading the careers page. Save vacation/perks/comp for the recruiter.</p>
+    </section>
+
+    <!-- ============================================================
+         SECTION 6 — STUDY PLAN
+         ============================================================ -->
+    <section id="sec-6">
+      <h2 data-num="06">3–4 Day Study Plan</h2>
+      <p>Sequence by leverage: system design and STAR compound the most because they're stamina/depth-limited. Combine and WebRTC are knowledge-limited and saturate quickly. Code challenges are reflex-limited. Check items off as you go — progress saves automatically.</p>
+
+      <!-- DAY 1 -->
+      <div class="study-block">
+        <div class="study-day-head">
+          <h4>Day 1 — System Design Backbone + STAR Depth</h4>
+          <div class="study-day-count" data-count="d1">0 / 6</div>
+        </div>
+        <label class="study-task"><input type="checkbox" data-day="d1"><div class="study-task-content"><div class="study-task-meta">Block 1 · 90 min</div>Re-read Section 1a until 60-min framework is muscle memory. Whiteboard the empty skeleton from memory 3 times.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d1"><div class="study-task-content"><div class="study-task-meta">Block 2 · 90 min</div>Work Example 1 (eBay Live) solo, 60-min timer. Compare to Section 1b. Identify 3 things you missed.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d1"><div class="study-task-content"><div class="study-task-meta">Block 3 · 60 min</div>Lunch + walk. Non-negotiable for stamina.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d1"><div class="study-task-content"><div class="study-task-meta">Block 4 · 90 min</div>Work Example 2 (auction bidding) solo, 60-min timer. Same compare-and-diff.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d1"><div class="study-task-content"><div class="study-task-meta">Block 5 · 60 min</div>STAR — record yourself doing 90-sec versions of Stories A, B, E. Listen back. Cut padding.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d1"><div class="study-task-content"><div class="study-task-meta">Block 6 · 60 min</div>STAR — write the 5 hardest follow-ups for Story A and answer each in 60 seconds out loud.</div></label>
+        <div class="study-test">
+          <div class="study-test-title">End-of-day self-test</div>
+          <ul>
+            <li>Can I draw the 60-minute framework skeleton from memory?</li>
+            <li>Can I name 3 transport options with one-sentence justifications each?</li>
+            <li>Did I hit 8/10 on the Senior Signal Checklist for Examples 1 and 2?</li>
+            <li>Can I deliver Story A's 90-second version under 95 seconds with 3 specific numbers?</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- DAY 2 -->
+      <div class="study-block">
+        <div class="study-day-head">
+          <h4>Day 2 — System Design Mock + WebRTC + Combine + New STAR</h4>
+          <div class="study-day-count" data-count="d2">0 / 7</div>
+        </div>
+        <label class="study-task"><input type="checkbox" data-day="d2"><div class="study-task-content"><div class="study-task-meta">Block 1 · 90 min</div>Work Example 3 (messaging) solo, 60-min timer. Compare.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d2"><div class="study-task-content"><div class="study-task-meta">Block 2 · 60 min</div>WebRTC primer (Section 2) — read through, then write the numbered call-flow from memory. Practice the honest-framing script out loud 3 times.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d2"><div class="study-task-content"><div class="study-task-meta">Block 3 · 60 min</div>Lunch + walk.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d2"><div class="study-task-content"><div class="study-task-meta">Block 4 · 120 min</div>Combine hands-on in Xcode playground. Implement: (a) debounced search VM, (b) URLSession + retry pipeline, (c) AsyncPublisher bridge both directions.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d2"><div class="study-task-content"><div class="study-task-meta">Block 5 · 60 min</div>Develop your judgment-mistake story (5a). Write S/T/A/R/L, practice 4-min version.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d2"><div class="study-task-content"><div class="study-task-meta">Block 6 · 90 min</div>Develop your backed-down / disagreed-and-committed story. Same drill.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d2"><div class="study-task-content"><div class="study-task-meta">Block 7 · 60 min</div>Self-mock: pick a random one of the 3 examples, 60-min timer, design it cold.</div></label>
+        <div class="study-test">
+          <div class="study-test-title">End-of-day self-test</div>
+          <ul>
+            <li>Can I draw the WebRTC call-flow with all 10 numbered steps?</li>
+            <li>Can I name STUN, TURN, ICE, SDP, signaling, simulcast in one sentence each?</li>
+            <li>Can I write the URLSession + retry Combine pipeline from memory in &lt;5 min?</li>
+            <li>Do I have a judgment-mistake story I'm confident in?</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- DAY 3 -->
+      <div class="study-block">
+        <div class="study-day-head">
+          <h4>Day 3 — Round 1 Architecture + Round 2 Playground + Mock Day</h4>
+          <div class="study-day-count" data-count="d3">0 / 7</div>
+        </div>
+        <label class="study-task"><input type="checkbox" data-day="d3"><div class="study-task-content"><div class="study-task-meta">Block 1 · 90 min</div>SOLID-in-Swift (4a) — implement each principle's example in Xcode. Practice talking through them out loud.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d3"><div class="study-task-content"><div class="study-task-meta">Block 2 · 90 min</div>Architecture trade-offs (4b) — write a 1-page comparison from memory, including the honest TCA framing.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d3"><div class="study-task-content"><div class="study-task-meta">Block 3 · 60 min</div>Lunch + walk.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d3"><div class="study-task-content"><div class="study-task-meta">Block 4 · 90 min</div>Round 1 challenge patterns (4c) — implement LRU cache and deduping Loader from scratch in playground. ~25 min each.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d3"><div class="study-task-content"><div class="study-task-meta">Block 5 · 60 min</div>Set up CodeSignal practice account, run through 2 medium-difficulty problems in their IDE. Focus on the IDE, not new algorithms.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d3"><div class="study-task-content"><div class="study-task-meta">Block 6 · 90 min</div>Full system design mock — random prompt, 60 min, narrate. Score against senior-signal checklist.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d3"><div class="study-task-content"><div class="study-task-meta">Block 7 · 60 min</div>Round 4 dress rehearsal — deliver Stories A, B, judgment-mistake, disagreement back-to-back. Time them.</div></label>
+        <div class="study-test">
+          <div class="study-test-title">End-of-day self-test</div>
+          <ul>
+            <li>Can I implement an actor-based LRU cache in 25 min, with eviction + dedupe?</li>
+            <li>Can I describe MVVM vs TCA vs Clean in 90 seconds without notes?</li>
+            <li>Can I deliver 4 stories back-to-back in 16 minutes total with no padding?</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- DAY 4 -->
+      <div class="study-block">
+        <div class="study-day-head">
+          <h4>Day 4 — Buffer / Final Mock (optional)</h4>
+          <div class="study-day-count" data-count="d4">0 / 6</div>
+        </div>
+        <label class="study-task"><input type="checkbox" data-day="d4"><div class="study-task-content"><div class="study-task-meta">Block 1 · 60 min</div>Light review of weakest area from Day 3. Don't learn anything new today.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d4"><div class="study-task-content"><div class="study-task-meta">Block 2 · 60 min</div>Combine playground — do the 4 likely exercises (3g) cold, timed at 15 min each.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d4"><div class="study-task-content"><div class="study-task-meta">Block 3 · 60 min</div>Lunch.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d4"><div class="study-task-content"><div class="study-task-meta">Block 4 · 120 min</div>Full mock end-to-end if possible: 4 rounds × 1 hour with breaks. Otherwise timed solo runs.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d4"><div class="study-task-content"><div class="study-task-meta">Block 5 · 60 min</div>Debrief: what went poorly? Tighten only those things.</div></label>
+        <label class="study-task"><input type="checkbox" data-day="d4"><div class="study-task-content"><div class="study-task-meta">Block 6 · 60 min</div>Re-read this document. Re-read STAR stories. Sleep early.</div></label>
+      </div>
+
+      <div class="callout callout-warn">
+        <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong>Last 24 hours — do NOT:</strong> learn new frameworks (you'll confuse yourself under stress); read 5 new system design articles (trust the framework); write new code (you'll bug-hunt instead of resting); drink to "calm down" the night before (sleep beats anxiolytic effect).</div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 7 — eBAY INTEL
+         ============================================================ -->
+    <section id="sec-7">
+      <h2 data-num="07">eBay-Specific Intel</h2>
+
+      <h3>Engineering culture, publicly documented</h3>
+      <ul>
+        <li><strong>Mobile Architecture team posture</strong> (Wyatt Webb on Apple Silicon post): "Part of our job is to try to peek over the horizon and see where Google and Apple are headed so that eBay can best take advantage of new technologies as they arise." Align your story to "I bet on platform investments before they pay off."</li>
+        <li><strong>Component Architecture</strong> — internal UI framework. From Dark Mode launch post: "Instead of needing to make a 'dark' style change to every button in our apps, for example, we were able to make a single style change to update all buttons." Load-bearing abstraction for platform-wide UI changes without per-screen rewrites.</li>
+        <li><strong>Experience Service</strong> — server-driven UI. Lets eBay change View Item / Search pages without app resubmission via module-based JSON contracts. The Tech Blog post cites that "70-80% of users upgrade to the new app version within a couple of weeks of its release. The remaining 20-30% users wait up to 2 years."</li>
+        <li><strong>A/B experimentation (Touchstone)</strong> — eBay's experimentation platform. Public blog post on combining experiments with weighted z-test. Frame your A/B and feature-flag work in this vocabulary.</li>
+        <li><strong>Release cadence (Velocity)</strong> — VP Mark Weinberg in InfoQ presentation: "We moved our mobile release cadence from what used to be monthly to weekly, and that's been a huge improvement. It's improved our quality, because you don't have people rushing changes in because they don't want to miss the train." Your "Manual release effort ~50% reduction (Xcode Cloud)" story has direct resonance.</li>
+        <li><strong>App scale:</strong> Per 15th-anniversary post: "Today, over 200 developers, product managers and quality engineers work to continually improve and add exciting new features to the eBay and eBay Motors apps on both iOS and Android."</li>
+        <li><strong>Tech stack signals from job postings:</strong> "deep experience in both Swift and Objective-C," "modern design patterns such as MVVM, VIPER, RIBS, etc.," Combine, microservices, XCTest/XCUITest. Legacy Objective-C surface + MVVM-or-VIPER literacy expectation.</li>
+        <li><strong>eBay Motors app</strong> uses a separate stack (Flutter + BFF) — don't conflate with main eBay iOS app.</li>
+      </ul>
+
+      <h3>Senior iOS interview process — first-person reports</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Source</th><th>What they reported</th></tr></thead>
+        <tbody>
+          <tr><td>Taro (Oct 2025)</td><td>4 rounds: (1) Architecture — "no LeetCode was given; sample code was provided, and I was asked to fix errors"; (2) System Design — "generic, not iOS specific"; (3) iOS Fundamentals — "implement/fix functions in pre-written playgrounds, also build a simple UI… allowed to look up Apple Docs"; (4) Behavioral. Tip: "Practice concurrency and retain cycles."</td></tr>
+          <tr><td>Stackademic / Medium (2025)</td><td>5 rounds: recruiter → CodeSignal → technical iOS (Swift, UIKit, concurrency, memory) → mobile system design → HM behavioral.</td></tr>
+          <tr><td>Glassdoor Berlin (Jun 2024)</td><td>"I got the Xcode project and we went through it with interviewer fixing bugs."</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>What they care about technically</h3>
+      <ol>
+        <li>Performance and scale — "winning bid timing" is named in JDs.</li>
+        <li>Modularization and platform reusability — Component Architecture and Experience Service.</li>
+        <li>Both Swift and Objective-C fluency.</li>
+        <li>Modern patterns with pragmatism — MVVM/VIPER/RIBS, not "we use TCA."</li>
+        <li>Testing rigor — XCTest/XCUITest deep experience required.</li>
+        <li>A/B-driven decisions — Touchstone.</li>
+        <li>Long-game platform thinking — Apple Silicon pivot, Dark Mode rollout, weekly releases. Lean into your Group 107 refactor for this signal.</li>
+      </ol>
+    </section>
+
+    <!-- ============================================================
+         CAVEATS
+         ============================================================ -->
+    <section id="caveats">
+      <h2 data-num="!!">Caveats</h2>
+      <ol>
+        <li><strong>eBay Live's streaming protocol is not publicly documented.</strong> Don't claim WebRTC or HLS as fact. Use inference framing only.</li>
+        <li><strong>Interview process varies.</strong> Taro and Stackademic describe 5-round full loops; your recruiter described 4-round virtual on-site. Trust your recruiter; use these as context for style, not exact structure.</li>
+        <li><strong>The MVVM-vs-TCA debate is genuinely unresolved.</strong> Public reports show teams migrating both directions. Don't pick a winner; show you understand the trade-off.</li>
+        <li><strong>CodeSignal in Round 3 may be a fresh fully-timed task.</strong> Practice the IDE before the interview.</li>
+        <li><strong>The 50ms / 86% / 30% / 11-day numbers are yours.</strong> Anchor every story in them. Repeat deliberately — interviewer hearing "50ms" twice means the number sticks in their post-debrief notes.</li>
+        <li><strong>If system design goes generic, push back gently.</strong> Per Taro, SD round is sometimes "generic, not iOS specific." Raise the iOS-client implications unprompted: "I'll design the server side, but want to flag mobile implications as we go — caching, offline, payload shape for cellular."</li>
+      </ol>
+
+      <hr class="divider">
+      <p style="text-align: center; color: var(--ink-faint); font-size: 14px;">Built for the on-site. <a href="#tldr">Back to top</a> · <a href="#" onclick="window.print(); return false;">Print this page</a></p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   STATE + PERSISTENCE
+   ============================================================ */
+const STORAGE_KEY_THEME = 'ebay-prep-theme';
+const STORAGE_KEY_TASKS = 'ebay-prep-tasks';
+
+/* THEME */
+const themeBtn = document.getElementById('themeBtn');
+const iconSun = document.getElementById('iconSun');
+const iconMoon = document.getElementById('iconMoon');
+
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#0F1419' : '#FAF6F0');
+  iconSun.style.display = theme === 'dark' ? 'block' : 'none';
+  iconMoon.style.display = theme === 'dark' ? 'none' : 'block';
+}
+
+const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) ||
+  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(savedTheme);
+
+themeBtn.addEventListener('click', () => {
+  const next = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  localStorage.setItem(STORAGE_KEY_THEME, next);
+});
+
+/* MOBILE MENU */
+const menuBtn = document.getElementById('menuBtn');
+const sidebar = document.getElementById('sidebar');
+const backdrop = document.getElementById('backdrop');
+
+function closeMenu() {
+  sidebar.classList.remove('open');
+  backdrop.classList.remove('show');
+}
+
+menuBtn.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  backdrop.classList.toggle('show');
+});
+
+backdrop.addEventListener('click', closeMenu);
+
+document.querySelectorAll('.toc-list a').forEach(a => {
+  a.addEventListener('click', () => { if (window.innerWidth <= 900) closeMenu(); });
+});
+
+/* TASK PERSISTENCE + PROGRESS */
+const tasks = document.querySelectorAll('.study-task input[type="checkbox"]');
+const progPct = document.getElementById('progPct');
+const progFrac = document.getElementById('progFrac');
+const progFill = document.getElementById('progFill');
+
+function loadTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_TASKS) || '[]');
+    tasks.forEach((t, i) => { t.checked = !!saved[i]; });
+  } catch(e) {}
+}
+
+function saveTasks() {
+  const state = Array.from(tasks).map(t => t.checked);
+  localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(state));
+}
+
+function updateProgress() {
+  const total = tasks.length;
+  const done = Array.from(tasks).filter(t => t.checked).length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+  progPct.textContent = pct + '%';
+  progFrac.textContent = done + ' of ' + total;
+  progFill.style.width = pct + '%';
+
+  /* per-day counts */
+  ['d1','d2','d3','d4'].forEach(day => {
+    const dayTasks = document.querySelectorAll(`input[data-day="${day}"]`);
+    const dayDone = Array.from(dayTasks).filter(t => t.checked).length;
+    const countEl = document.querySelector(`[data-count="${day}"]`);
+    if (countEl) countEl.textContent = `${dayDone} / ${dayTasks.length}`;
+  });
+}
+
+tasks.forEach(t => t.addEventListener('change', () => { saveTasks(); updateProgress(); }));
+
+loadTasks();
+updateProgress();
+
+/* RESET */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all study plan progress? This cannot be undone.')) {
+    tasks.forEach(t => t.checked = false);
+    saveTasks();
+    updateProgress();
+  }
+});
+
+/* TOC ACTIVE HIGHLIGHTING */
+const sections = document.querySelectorAll('section[id]');
+const tocLinks = document.querySelectorAll('.toc-list a');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      tocLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { rootMargin: '-80px 0px -70% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
